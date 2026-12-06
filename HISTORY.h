@@ -7,8 +7,8 @@
  *
  */
 
-#define _VERSION      "0.3.12"
-#define VERSION_DATE  "25.11.2026"
+#define _VERSION      "0.3.13"
+#define VERSION_DATE  "06.12.2026"
 
 #ifdef GIT_REV
 #  define VERSION _VERSION "-GIT" GIT_REV
@@ -18,6 +18,9 @@
 
 /*
  * ------------------------------------
+
+2026-12-06: version 0.3.13 (horchi)
+   - added:  Skin horchiTft, new themes 'modern' and 'moderncd'
 
 2026-11-25: version 0.3.12 (horchi)
    - added:  Remote control, feedback of the command buttons (running, success, failure)
