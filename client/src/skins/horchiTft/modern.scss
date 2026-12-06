@@ -1,0 +1,413 @@
+@import "plain.scss";
+
+// ---------------------------------------------------------------
+// modern - dark, flat theme with amber accent for horchiTft
+//   - keeps all heights of plain.scss (same display size)
+// ---------------------------------------------------------------
+
+$bg:          #0a0d12;
+$surface:     #161d26;
+$surface2:    #0f141a;
+$border:      rgba(255, 255, 255, 0.08);
+$text:        #eef2f6;
+$muted:       #8e9bab;
+$accent:      #ffb020;
+$accent2:     #ffd36b;
+$cyan:        #3cc8f0;
+$rec:         #ff4d4f;
+$radius:      0.7rem;
+
+@mixin surface {
+    background: linear-gradient(160deg, $surface 0%, $surface2 100%);
+    border: 1px solid $border;
+    border-radius: $radius;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+html, body {
+    background: radial-gradient(ellipse at top left, #1a2330 0%, $bg 60%) fixed;
+    background-color: $bg;
+    color: $text;
+}
+
+body {
+    font-family: "Roboto", "Segoe UI", "Noto Sans", "DejaVu Sans", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+.card {
+    background-color: transparent;
+    border: none;
+    color: $text;
+}
+
+// ---------------------------------------------------------------
+// channel bar
+// ---------------------------------------------------------------
+
+.channel {
+    @include surface;
+    align-items: center;
+    padding: 0 1.2vh;
+    color: $text;
+}
+
+.chnr {
+    font-size: 5.5vh !important;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    align-items: center;
+    padding: 0.8vh 1.6vh;
+    border-radius: 0.5rem;
+    color: #1a1204;
+    background: linear-gradient(180deg, $accent2, $accent);
+    box-shadow: 0 0 1.5vh rgba(255, 176, 32, 0.35);
+}
+
+.chtxt p {
+    font-size: 7vh !important;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin-left: 1.6vh;
+    color: $text;
+}
+
+.chlogo {
+    height: 8vh;
+    max-height: 8vh;
+    align-items: center;
+    object-fit: contain;
+    filter: drop-shadow(0 0 0.6vh rgba(0, 0, 0, 0.8));
+}
+
+// ---------------------------------------------------------------
+// event / replay
+// ---------------------------------------------------------------
+
+.event, .replay {
+    @include surface;
+}
+
+.eventfollowing, .eventfollowingsmall {
+    background: linear-gradient(160deg, #121820 0%, #0c1015 100%);
+
+    .titletxt {
+        color: #c9d2dc;
+    }
+}
+
+.eventsep {
+    display: none;
+}
+
+// soft fade out of text cut at the bottom of the card
+
+.event .card-body, .replay .card-body {
+    -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
+}
+
+.card-body {
+    padding: 1vh 1.4vh !important;
+}
+
+.progress {
+    height: 1.1vh;
+    margin: 0.4vh 0 1vh 0;
+    border-radius: 1vh;
+    background-color: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+
+.progress-bar {
+    border-radius: 1vh;
+    background: linear-gradient(90deg, #ff7a00, $accent, $accent2);
+    box-shadow: 0 0 1vh rgba(255, 176, 32, 0.6);
+    color: transparent;
+}
+
+.cut-mark {
+    height: 100%;
+    top: 0;
+    border: none;
+    background-color: rgba(60, 200, 240, 0.45);
+}
+
+.eventtitlerow {
+    align-items: baseline;
+}
+
+.titletime {
+    color: $accent;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.titletxt {
+    color: $text;
+    font-weight: 600;
+}
+
+.durationtxt {
+    color: $muted;
+    font-size: 3.6vh;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.subtitletxt {
+    color: $accent2;
+    font-weight: 500;
+}
+
+.htxt {
+    color: $muted;
+    font-size: 3.8vh;
+}
+
+.desctxt {
+    color: #c9d2dc;
+    line-height: 1.3;
+    margin-top: 0.8vh;
+}
+
+.radiotime {
+    color: $accent;
+}
+
+.rdstxt {
+    color: $cyan;
+    border: none;
+    border-left: 0.5vh solid $cyan;
+    border-radius: 0;
+    background-color: rgba(60, 200, 240, 0.07);
+    padding: 0.6vh 1.2vh;
+}
+
+.img-thumbnail {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+}
+
+.event-image-frame, .replay-image-frame {
+    margin-left: 1.4vh;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    box-shadow: 0 0.4vh 1.5vh rgba(0, 0, 0, 0.7);
+}
+
+.recindicator {
+    width: 3.5vh;
+    height: 3.5vh;
+    border-radius: 50%;
+    box-shadow: 0 0 1.5vh $rec;
+    animation: o2wRecPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes o2wRecPulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.35; }
+}
+
+.replay-control {
+    @include surface;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0.8vh;
+}
+
+.replay-btn {
+    color: $muted;
+    margin: 0 2.5vh;
+}
+
+.replay-btn-act {
+    color: $accent !important;
+    filter: drop-shadow(0 0 0.8vh rgba(255, 176, 32, 0.7));
+}
+
+// ---------------------------------------------------------------
+// status bar
+// ---------------------------------------------------------------
+
+.statusbar {
+    @include surface;
+    background: rgba(15, 20, 26, 0.92);
+    padding: 0 1.6vh;
+    color: $text;
+}
+
+.btn {
+    height: 6.4vh;
+    font-size: 3.4vh;
+    line-height: 1;
+    padding: 0 2vh;
+    border-radius: 0.5rem;
+    border: 1px solid $border;
+    background-color: #1f2832;
+    color: $text;
+}
+
+button.but-red, button.but-green, button.but-yellow, button.but-blue {
+    background-color: #1f2832;
+    border-color: $border;
+    color: $text;
+    border-bottom-width: 0.6vh;
+}
+
+button.but-red    { border-bottom-color: #ff4d4f; }
+button.but-green  { border-bottom-color: #2ecc71; }
+button.but-yellow { border-bottom-color: #ffd000; }
+button.but-blue   { border-bottom-color: #3d8bff; }
+
+.sdatetxt {
+    color: $muted;
+    margin-right: 2vh;
+}
+
+.stimetxt {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: $text;
+}
+
+// ---------------------------------------------------------------
+// timer / recording / custom data lists (right area)
+// ---------------------------------------------------------------
+
+.list-group-item, .list-group-item.active,
+.list-group-item:first-child, .list-group-item:last-child {
+    border-radius: 0.5rem !important;
+}
+
+.list-group-item.active {
+    z-index: auto;
+    background-color: $surface2;
+    border: 1px solid $border;
+    color: $text;
+}
+
+.timer, .timeron, .recording {
+    background: linear-gradient(160deg, $surface 0%, $surface2 100%);
+    border: 1px solid $border !important;
+    border-left: 0.6vh solid #4a5868 !important;
+    color: $text !important;
+}
+
+.timer, .timeron {
+    padding: 0.6vh 1vh !important;
+}
+
+.timeron {
+    background: linear-gradient(160deg, rgba(255, 77, 79, 0.28) 0%, $surface2 100%);
+    border-left-color: $rec !important;
+}
+
+.recording {
+    padding: 0.6vh 1vh !important;
+    border-left-color: $cyan !important;
+}
+
+.tmtxt, .rectxt {
+    color: $text;
+    line-height: 1.2;
+}
+
+.tltmtxt, .rltmtxt {
+    color: $accent;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.tltmch {
+    color: $muted;
+}
+
+.tlvdrtxt {
+    float: right;
+    color: $accent2;
+    padding: 0 0.6vh;
+    border-radius: 0.3rem;
+    background-color: rgba(255, 176, 32, 0.12);
+}
+
+.customdata {
+    @include surface;
+    padding: 0.6vh 1vh;
+    color: $text !important;
+}
+
+.customname {
+    color: $muted;
+}
+
+.customvalue {
+    color: $text;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+// ---------------------------------------------------------------
+// osd menu
+// ---------------------------------------------------------------
+
+.menutitle {
+    color: $text;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    border-bottom: 2px solid rgba(255, 176, 32, 0.6);
+}
+
+.table {
+    color: $text;
+    background-color: transparent;
+}
+
+.textmenu {
+    @include surface;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    color: #c9d2dc;
+}
+
+.table td, .table th {
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.textmenu tr:first-child td {
+    border-top: none;
+}
+
+.menurow {
+    padding: 0 1.2vh !important;
+}
+
+.table-hover tbody tr:hover {
+    color: $text;
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+.textmenu-current, .table-active, .table-hover .table-active:hover {
+    color: #fff;
+    background: linear-gradient(90deg, rgba(255, 176, 32, 0.38) 0%, rgba(255, 176, 32, 0.06) 100%) !important;
+}
+
+.textmenu-current td:first-child {
+    box-shadow: inset 0.7vh 0 0 $accent;
+}
+
+.customfiletxt {
+    color: $text;
+}
+
+// navigation (only visible without onlyView)
+
+.navbar {
+    background-color: #1f2832 !important;
+    border: 1px solid $border;
+}
