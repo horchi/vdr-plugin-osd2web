@@ -7,8 +7,8 @@
  *
  */
 
-#define _VERSION      "0.3.13"
-#define VERSION_DATE  "06.12.2026"
+#define _VERSION      "0.3.14"
+#define VERSION_DATE  "07.12.2026"
 
 #ifdef GIT_REV
 #  define VERSION _VERSION "-GIT" GIT_REV
@@ -18,6 +18,10 @@
 
 /*
  * ------------------------------------
+
+2026-12-07: version 0.3.14 (horchi)
+   - added:  Remote control, name of the VDR by parameter (fb.html?name=), behind a proxy
+   - added:  Remote control, shows the recording and its position while a replay is running
 
 2026-12-06: version 0.3.13 (horchi)
    - added:  Skin horchiTft, new themes 'modern' and 'moderncd'

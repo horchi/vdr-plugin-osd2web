@@ -339,16 +339,17 @@ void cUpdate::updateRecordings()
 // Update Replay
 //***************************************************************************
 
-void cUpdate::updateReplay(int force)
+void cUpdate::updateReplay(int force, long client)
 {
    json_t* oRecording = json_object();
 
-   triggerReplayUpdate = no;
+   if (!client)
+      triggerReplayUpdate = no;
 
    if (!activeControl)
    {
       addToJson(oRecording, "active", no);
-      pushOutMessage(oRecording, "replay");
+      pushOutMessage(oRecording, "replay", client);
       updateReplayControl(force);
       return;
    }
@@ -366,7 +367,10 @@ void cUpdate::updateReplay(int force)
    if (recording)
    {
       activeControlFps = recording->Info() ? recording->Info()->FramesPerSecond() : 1;
-      recording2Json(oRecording, timers, recording, &cuttingMarks);
+
+      // only to one client (login of a FB) -> don't consume the cutting marks of the others
+
+      recording2Json(oRecording, timers, recording, client ? 0 : &cuttingMarks);
    }
    else
    {
@@ -374,7 +378,7 @@ void cUpdate::updateReplay(int force)
       addToJson(oRecording, "filename", activeReplayFile.c_str());
    }
 
-   pushOutMessage(oRecording, "replay");
+   pushOutMessage(oRecording, "replay", client);
    updateReplayControl(force);
 }
 

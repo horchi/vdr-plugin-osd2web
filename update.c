@@ -157,10 +157,11 @@ int cUpdate::pushOutMessage(json_t* oContents, const char* title, long client)
    char* p = json_dumps(obj, JSON_PRESERVE_ORDER);
    json_decref(obj);
 
-   // remote control (FB) clients only need the actual channel/event and the commands
+   // remote control (FB) clients only need the actual channel/event, the replay and the commands
 
    int toFbToo = strcmp(title, "actual") == 0 || strcmp(title, "commands") == 0 ||
-      strcmp(title, "outputstate") == 0;
+      strcmp(title, "outputstate") == 0 || strcmp(title, "replay") == 0 ||
+      strcmp(title, "replaycontrol") == 0;
 
    webSock->pushOutMessage(p, (lws*)client, toFbToo);
    tell(4, "DEBUG: PushMessage [%s]", p);
@@ -717,6 +718,7 @@ int cUpdate::performLogin(json_t* oObject)
    else
    {
       updatePresentFollowing();
+      updateReplay(yes, client);
       updateCommands();
    }
 

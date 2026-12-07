@@ -199,7 +199,7 @@ class cUpdate : public cStatus, cThread, public cOsdService, public cWebInterfac
       void updateTimers();
       void updateRecordings();
       void updateReplayControl(int force = no);
-      void updateReplay(int force = no);
+      void updateReplay(int force = no, long client = 0);
       void updateDiaShow(int force = no);
       void updateCustomData();
       void updateSkinState();

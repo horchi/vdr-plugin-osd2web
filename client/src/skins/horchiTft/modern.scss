@@ -128,11 +128,27 @@ body {
     color: transparent;
 }
 
+// replay: higher bar to show the cut marks clearly
+
+.replay .progress {
+    height: 2.6vh;
+    border-radius: 0.5vh;
+}
+
+.replay .progress-bar {
+    border-radius: 0.5vh;
+}
+
 .cut-mark {
+    z-index: 2;
     height: 100%;
     top: 0;
     border: none;
-    background-color: rgba(60, 200, 240, 0.45);
+    border-left: 0.4vh solid $cyan;
+    border-right: 0.4vh solid $cyan;
+    background: repeating-linear-gradient(135deg,
+                                          rgba(60, 200, 240, 0.55) 0, rgba(60, 200, 240, 0.55) 0.6vh,
+                                          rgba(60, 200, 240, 0.2) 0.6vh, rgba(60, 200, 240, 0.2) 1.2vh);
 }
 
 .eventtitlerow {

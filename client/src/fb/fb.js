@@ -35,6 +35,8 @@ const vdrIcons = {
 var commands = {};
 var vdrCommandState = {};       // feedback of the command buttons { key: { state: 'busy'|'ok'|'fail', timer } }
 var vdrActual = null;
+var vdrReplay = null;          // running replay (osd2web 'replay'), null if none
+var vdrReplayControl = null;   // position of the replay (osd2web 'replaycontrol')
 var vdrSocket = null;
 var vdrOnline = false;
 var vdrProgressTimer = null;
@@ -50,6 +52,11 @@ var vdrOsdCloseTimer = null;   // the menu is cleared shortly while switching to
 //   the browser, standalone it's a remote control for the TV and must not attach the osd2web skin
 
 var vdrEmbedded = /[?&]embedded/.test(location.search);
+
+// name of the VDR in the head row, behind a proxy (homectld, epghttpd) the host is the one
+//   of the proxy -> the proxy passes the name (fb.html?name=<vdr>)
+
+var vdrDisplayName = new URLSearchParams(location.search).get('name') || location.hostname;
 
 //***************************************************************************
 // Web Socket Client
@@ -155,7 +162,19 @@ function dispatchMessage(jMessage)
    }
    else if (event == 'actual') {
       vdrActual = jMessage.object;
-      showActual(vdrActual);
+      vdrShowPresent();
+   }
+   else if (event == 'replay') {
+      vdrReplay = jMessage.object && jMessage.object.active ? jMessage.object : null;
+
+      if (!vdrReplay)
+         vdrReplayControl = null;
+
+      vdrShowPresent();
+   }
+   else if (event == 'replaycontrol') {
+      vdrReplayControl = jMessage.object && jMessage.object.active ? jMessage.object : null;
+      vdrUpdateProgress();
    }
    else if (event == 'epg') {
       vdrEpgShow(jMessage.object);
@@ -256,7 +275,7 @@ function initVdr()
 
    $el("container").innerHTML =
       '<div class="vdrContent">' +
-      '  <div class="vdrPresent" onclick="vdrEpgOpen(\'now\')" title="Was läuft jetzt">' +
+      '  <div id="vdrPresent" class="vdrPresent" onclick="vdrEpgOpen(\'now\')" title="Was läuft jetzt">' +
       '    <div class="vdrChannel" onclick="event.stopPropagation(); vdrEpgOpen(\'schedule\')" title="Programm des Kanals">' +
       '      <img id="vdrChannelLogo" class="vdrChannelLogo" style="display:none;" onerror="this.style.display=\'none\'" onload="this.style.display=\'\'"/>' +
       '      <div id="vdrChannel" class="vdrChannelName"></div>' +
@@ -272,7 +291,7 @@ function initVdr()
       '    <div class="vdrHeadRow">' +
       '      <span class="vdrSelectWrap vdrSingle">' +
       '        <span id="vdrState" class="vdrState"></span>' +
-      '        <span class="vdrName">' + vdrEscape(location.hostname) + '</span>' +
+      '        <span class="vdrName">' + vdrEscape(vdrDisplayName) + '</span>' +
       '      </span>' +
       '      <span class="vdrHeadKeys">' +
       (vdrEmbedded ? '' :
@@ -389,6 +408,7 @@ function vdrUpdateState()
    $el('vdrState').title = vdrOnline ? 'verbunden' : 'nicht verbunden';
 
    if (!vdrOnline) {
+      vdrReplay = vdrReplayControl = null;   // sent again after the login
       vdrEpgClose();
       vdrOsdClose();
       vdrOutput = null;     // the state is sent again after the login
@@ -539,8 +559,21 @@ function vdrKeyPress(key)
 }
 
 //***************************************************************************
-// Present / Following
+// Present / Following - or the recording while a replay is running
 //***************************************************************************
+
+function vdrShowPresent()
+{
+   const present = $el('vdrPresent');
+
+   if (present)
+      present.classList.toggle('vdrReplay', !!vdrReplay);
+
+   if (vdrReplay)
+      showReplay(vdrReplay);
+   else if (vdrActual)
+      showActual(vdrActual);
+}
 
 function showActual(actual)
 {
@@ -560,6 +593,71 @@ function showActual(actual)
 
    vdrUpdateProgress();
    vdrEpgMarkCurrent();
+}
+
+function showReplay(replay)
+{
+   const info = replay.info || {};
+   const event = replay.event || {};
+   const title = event.title || replay.title || replay.name || '';
+   const shorttext = event.epg2vdr && event.epg2vdr.episodepartname ? event.epg2vdr.episodepartname : event.shorttext;
+
+   setHtml('vdrChannel', vdrEscape(info.channelname || 'Wiedergabe'));
+   vdrSetChannelLogo(info.channelname ? info : null);
+
+   setHtml('vdrStartTime', vdrDateOf(replay.start || event.starttime));
+   setHtml('vdrTitle', vdrEscape(title));
+   setHtml('vdrShorttext', shorttext != title ? vdrEscape(shorttext) : '');
+
+   setHtml('vdrStartTimeNext', '');
+   vdrUpdateProgress();
+}
+
+// date of a recording ('dd.mm.')
+
+function vdrDateOf(time)
+{
+   if (!time)
+      return '';
+
+   const date = new Date(time * 1000);
+
+   return date.getDate() + '.' + (date.getMonth() + 1) + '.';
+}
+
+// play time 'h:mm:ss' / 'm:ss'
+
+function vdrDurationOf(seconds)
+{
+   seconds = Math.max(0, Math.floor(seconds || 0));
+
+   const h = Math.floor(seconds / 3600);
+   const m = Math.floor(seconds / 60) % 60;
+   const s = seconds % 60;
+   const ten = function(i) { return (i < 10 ? '0' : '') + i; };
+
+   return (h ? h + ':' + ten(m) : m) + ':' + ten(s);
+}
+
+// state and position of the replay in the line of the following event
+
+function vdrShowReplayState()
+{
+   const control = vdrReplayControl;
+
+   if (!control) {
+      setHtml('vdrTitleNext', 'Wiedergabe');
+      return;
+   }
+
+   // speed -1 -> normal play or pause, otherwise fast / slow forward or rewind
+
+   let state = control.play ? '\u25B6' : '\u23F8';
+
+   if (control.speed != undefined && control.speed != -1)
+      state = (control.forward ? '\u23E9' : '\u23EA') + (control.speed > 0 ? ' ' + control.speed + 'x' : '');
+
+   setHtml('vdrTitleNext', state + '&nbsp; ' + vdrDurationOf(control.current) + ' / ' + vdrDurationOf(control.total));
 }
 
 function vdrSetChannelLogo(channel)
@@ -587,6 +685,21 @@ function vdrUpdateProgress()
 
    if (!bar)
       return;
+
+   if (vdrReplay) {
+      const control = vdrReplayControl;
+
+      vdrShowReplayState();
+
+      if (!control || !control.total) {
+         bar.parentNode.style.visibility = 'hidden';
+         return;
+      }
+
+      bar.parentNode.style.visibility = '';
+      bar.style.width = Math.max(0, Math.min(100, control.current * 100 / control.total)) + '%';
+      return;
+   }
 
    const present = vdrActual ? vdrActual.present : null;
 
