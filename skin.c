@@ -19,58 +19,23 @@
 //***************************************************************************
 // cSkinOsd2WebDisplayChannel
 //   - normally used to display present/following
-//   - here only used for channel groups while zapping (key left/right)
 //   - not used to display present/following since wie need this information
 //     also when the skin is atttached to the 'real' OSD
+//   - the channel groups while zapping (key left/right) are reported by the
+//     status interface (cUpdate::OsdChannel), independent of the active skin
 //***************************************************************************
 
 class cSkinOsd2WebDisplayChannel : public cSkinDisplayChannel
 {
     public:
 
-      cSkinOsd2WebDisplayChannel(bool WithInfo) { visible = no; }
-      virtual ~cSkinOsd2WebDisplayChannel();
+      cSkinOsd2WebDisplayChannel(bool WithInfo) {}
 
-      virtual void SetChannel(const cChannel *Channel, int Number);
+      virtual void SetChannel(const cChannel *Channel, int Number) {}
       virtual void SetEvents(const cEvent *Present, const cEvent *Following) {}
       virtual void SetMessage(eMessageType Type, const char *Text) {}
       virtual void Flush() {}
-
-   private:
-
-      int visible;
 };
-
-cSkinOsd2WebDisplayChannel::~cSkinOsd2WebDisplayChannel()
-{
-   if (visible)
-   {
-      json_t* obj = json_object();
-      addToJson(obj, "name", "");
-      update->pushOutMessage(obj, "channelgroup");
-   }
-}
-
-void cSkinOsd2WebDisplayChannel::SetChannel(const cChannel* Channel, int /*Number*/)
-{
-   tell(4, "DEB: Skin:cSkinOsd2WebDisplayChannel::DisplayChannel(%s, %d)",
-        Channel ? Channel->Name() : "<null>", Channel ? Channel->Number() : na);
-
-   if (Channel && Channel->Number() == 0)
-   {
-      visible = yes;
-      json_t* obj = json_object();
-      addToJson(obj, "name", Channel->Name());
-      update->pushOutMessage(obj, "channelgroup");
-   }
-   else if (visible)
-   {
-      visible = no;
-      json_t* obj = json_object();
-      addToJson(obj, "name", "");
-      update->pushOutMessage(obj, "channelgroup");
-   }
-}
 
 //***************************************************************************
 // cSkinOsd2WebDisplayMenu

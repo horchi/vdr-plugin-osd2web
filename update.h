@@ -213,6 +213,8 @@ class cUpdate : public cStatus, cThread, public cOsdService, public cWebInterfac
       virtual void MarksModified(const cMarks* Marks);
       virtual void Recording(const cDevice *Device, const char *Name, const char *FileName, bool On);
       virtual void TimerChange(const cTimer *Timer, eTimerChange Change);
+      virtual void OsdChannel(const char* Text);
+      virtual void OsdClear();
 
    private:
 
@@ -263,6 +265,7 @@ class cUpdate : public cStatus, cThread, public cOsdService, public cWebInterfac
       // VDRs osd status data
 
       int currentChannelNr;
+      int channelGroupShown {no};     // a channel group is shown while zapping (key left/right)
       int haveActualEpg;
       const cControl* activeControl;
       int activeControlFps;

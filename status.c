@@ -22,6 +22,47 @@
 #include "epg2vdr.h"
 
 //***************************************************************************
+// Osd Channel
+//   - called by VDRs channel display independent of the active skin
+//   - a channel is passed as "<number>[-]  <name>", a channel group (key left/right)
+//     only by its name
+//***************************************************************************
+
+void cUpdate::OsdChannel(const char* Text)
+{
+   const char* p = Text ? Text : "";
+
+   while (isdigit(*p))
+      p++;
+
+   int isChannel = p > Text && (strncmp(p, "  ", 2) == 0 || strncmp(p, "-  ", 3) == 0);
+
+   if (!isChannel && Text && *Text)
+   {
+      tell(3, "OsdChannel: channel group '%s'", Text);
+      channelGroupShown = yes;
+      json_t* obj = json_object();
+      addToJson(obj, "name", Text);
+      pushOutMessage(obj, "channelgroup");
+   }
+   else if (channelGroupShown)
+   {
+      OsdClear();
+   }
+}
+
+void cUpdate::OsdClear()
+{
+   if (!channelGroupShown)
+      return;
+
+   channelGroupShown = no;
+   json_t* obj = json_object();
+   addToJson(obj, "name", "");
+   pushOutMessage(obj, "channelgroup");
+}
+
+//***************************************************************************
 // Osd Channel Switch
 //***************************************************************************
 

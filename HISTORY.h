@@ -7,7 +7,7 @@
  *
  */
 
-#define _VERSION      "0.3.15"
+#define _VERSION      "0.3.16"
 #define VERSION_DATE  "13.12.2026"
 
 #ifdef GIT_REV
@@ -18,6 +18,9 @@
 
 /*
  * ------------------------------------
+
+2026-12-13: version 0.3.16 (horchi)
+   - bugfix: Channel groups (key left/right) now reported independent of the active skin, also to the remote control
 
 2026-12-13: version 0.3.15 (horchi)
    - bugfix: Timer match by epg2vdr was queried while holding the VDR list locks, blocked VDR (zapping)

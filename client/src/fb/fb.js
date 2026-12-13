@@ -37,6 +37,7 @@ var vdrCommandState = {};       // feedback of the command buttons { key: { stat
 var vdrActual = null;
 var vdrReplay = null;          // running replay (osd2web 'replay'), null if none
 var vdrReplayControl = null;   // position of the replay (osd2web 'replaycontrol')
+var vdrChannelGroup = '';      // channel group while zapping with key left/right (osd2web 'channelgroup')
 var vdrSocket = null;
 var vdrOnline = false;
 var vdrProgressTimer = null;
@@ -170,6 +171,10 @@ function dispatchMessage(jMessage)
       if (!vdrReplay)
          vdrReplayControl = null;
 
+      vdrShowPresent();
+   }
+   else if (event == 'channelgroup') {
+      vdrChannelGroup = jMessage.object && jMessage.object.name ? jMessage.object.name : '';
       vdrShowPresent();
    }
    else if (event == 'replaycontrol') {
@@ -571,6 +576,8 @@ function vdrShowPresent()
 
    if (vdrReplay)
       showReplay(vdrReplay);
+   else if (vdrChannelGroup)
+      showChannelGroup(vdrChannelGroup);
    else if (vdrActual)
       showActual(vdrActual);
 }
@@ -593,6 +600,22 @@ function showActual(actual)
 
    vdrUpdateProgress();
    vdrEpgMarkCurrent();
+}
+
+// channel group while zapping (key left/right), like VDR only the name of the group
+
+function showChannelGroup(name)
+{
+   setHtml('vdrChannel', vdrEscape(name));
+   vdrSetChannelLogo(null);
+
+   setHtml('vdrStartTime', '');
+   setHtml('vdrTitle', '');
+   setHtml('vdrShorttext', '');
+   setHtml('vdrStartTimeNext', '');
+   setHtml('vdrTitleNext', '');
+
+   vdrUpdateProgress();
 }
 
 function showReplay(replay)
@@ -701,7 +724,7 @@ function vdrUpdateProgress()
       return;
    }
 
-   const present = vdrActual ? vdrActual.present : null;
+   const present = vdrActual && !vdrChannelGroup ? vdrActual.present : null;
 
    if (!present || !present.starttime || !present.duration) {
       bar.parentNode.style.visibility = 'hidden';
