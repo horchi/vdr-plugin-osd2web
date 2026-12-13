@@ -307,8 +307,14 @@ void cSkinOsd2WebDisplayMenu::SetRecording(const cRecording *Recording)
 
    json_t* oRecording = json_object();
 
-   GET_TIMERS_READ(timers);
-   recording2Json(oRecording, timers, Recording, 0);
+   cTimerMatches timerMatches;        // resolved after the lock is released
+
+   {
+      GET_TIMERS_READ(timers);
+      recording2Json(oRecording, timers, Recording, 0, cOsdService::ObjectShape::osLarge, &timerMatches);
+   }
+
+   timerMatches.resolve();
 
    update->pushOutMessage(oRecording, "recording");
 }

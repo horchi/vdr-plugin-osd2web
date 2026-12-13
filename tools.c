@@ -54,31 +54,33 @@ eTimerMatch Matches(const cTimer* ti, const cEvent* event)
 }
 
 //***************************************************************************
-// Get Match (by epg2vdr)
+// Timer Matches (by epg2vdr)
 //***************************************************************************
 
-int getMatch(cPlugin* pEpg2Vdr, const cEvent* event, eTimerMatch* match)
+void cTimerMatches::add(json_t* oEvent, const cEvent* event)
 {
-   cTimer_Detail_V1 data;
+   if (oEvent && event && cPluginManager::GetPlugin("epg2vdr"))
+      events.push_back({oEvent, event->EventID()});
+}
 
-   if (!event)
-      return done;
+void cTimerMatches::resolve()
+{
+   cPlugin* pEpg2Vdr = cPluginManager::GetPlugin("epg2vdr");
 
-   tell(4, "DEBUG: check timer match for '%s' (%d)", event->Title(), event->EventID());
-
-   *match = tmNone;
-   data.eventid = event->EventID();
-
-   if (pEpg2Vdr->Service(EPG2VDR_TIMER_DETAIL_SERVICE, &data))
+   for (const auto& e : events)
    {
-      if (data.hastimer)
+      cTimer_Detail_V1 data;
+
+      data.eventid = e.second;
+
+      if (pEpg2Vdr && pEpg2Vdr->Service(EPG2VDR_TIMER_DETAIL_SERVICE, &data) && data.hastimer)
       {
-         tell(3, "DEBUG: Timer match for '%s' found", event ? event->Title() : "<unknown>" );
-         *match = tmFull;
+         tell(3, "DEBUG: Timer match for event (%u) found", (unsigned int)e.second);
+         addToJson(e.first, "timermatch", "full");
       }
    }
 
-   return done;
+   events.clear();
 }
 
 //***************************************************************************
@@ -89,11 +91,14 @@ const cTimer* getTimerMatch(const cTimers* timers, const cEvent* event, eTimerMa
 {
    cPlugin* pEpg2Vdr = cPluginManager::GetPlugin("epg2vdr");
 
-   // with epg2vdr ...
+   // with epg2vdr ... no database query here (the caller may hold VDR list locks),
+   //   the caller resolves the match by cTimerMatches after releasing the locks
 
    if (pEpg2Vdr)
    {
-      getMatch(pEpg2Vdr, event, match);
+      if (match)
+         *match = tmNone;
+
       return 0;
    }
 

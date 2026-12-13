@@ -148,58 +148,69 @@ void cUpdate::updatePresentFollowing()
 
    haveActualEpg = no;
 
-   GET_TIMERS_READ(timers);
-   GET_CHANNELS_READ(channels);
-   GET_SCHEDULES_READ(schedules);
+   json_t* obj {};
+   json_t* oPresent {};
+   json_t* oFollowing {};
+   int isRadio {no};
+   int haveSchedule {no};
+   cTimerMatches timerMatches;        // resolved after the locks are released
 
-   const cChannel* channel = channels->GetByNumber(currentChannelNr);
-
-   if (!channel)
-      return ;
-
-   int isRadio = !channel->Vpid() && channel->Apid(0);
-
-   tell(3, "update present/following for '%s' channel '%s'", isRadio ? "RADIO" : "TV", channel->Name());
-
-   json_t* obj = json_object();
-   json_t* oStreamInfo = json_object();
-   json_t* oChannel = json_object();
-   json_t* oPresent = json_object();
-   json_t* oFollowing = 0;
-   int haveSchedule = no;
-
-   channel2Json(oChannel, channel);
-   stream2Json(oStreamInfo, channel);
-
-   json_object_set_new(obj, "channel", oChannel);
-   json_object_set_new(obj, "streaminfo", oStreamInfo);
-
-   const cSchedule* schedule = schedules ? schedules->GetSchedule(channel->GetChannelID()) : 0;
-
-   if (schedule)
    {
-      eTimerMatch timerMatch;
-      const cEvent* present = schedule->GetPresentEvent();
-      const cEvent* following = schedule->GetFollowingEvent();
+      GET_TIMERS_READ(timers);
+      GET_CHANNELS_READ(channels);
+      GET_SCHEDULES_READ(schedules);
 
-      oFollowing = json_object();
-      haveActualEpg = present != 0;
-      getTimerMatch(timers, present, &timerMatch);
-      event2Json(oPresent, present, 0, timerMatch, no, cOsdService::osLarge);
-      getTimerMatch(timers, following, &timerMatch);
-      event2Json(oFollowing, following, 0, timerMatch, no, cOsdService::osLarge);
+      const cChannel* channel = channels->GetByNumber(currentChannelNr);
 
-      // we need a trigger on start of following event
+      if (!channel)
+         return ;
 
-      nextPresentUpdateAt = following ? following->StartTime() : time(0) + 10;
+      isRadio = !channel->Vpid() && channel->Apid(0);
 
-      haveSchedule = yes;
+      tell(3, "update present/following for '%s' channel '%s'", isRadio ? "RADIO" : "TV", channel->Name());
+
+      obj = json_object();
+      oPresent = json_object();
+      json_t* oStreamInfo = json_object();
+      json_t* oChannel = json_object();
+
+      channel2Json(oChannel, channel);
+      stream2Json(oStreamInfo, channel);
+
+      json_object_set_new(obj, "channel", oChannel);
+      json_object_set_new(obj, "streaminfo", oStreamInfo);
+
+      const cSchedule* schedule = schedules ? schedules->GetSchedule(channel->GetChannelID()) : 0;
+
+      if (schedule)
+      {
+         eTimerMatch timerMatch;
+         const cEvent* present = schedule->GetPresentEvent();
+         const cEvent* following = schedule->GetFollowingEvent();
+
+         oFollowing = json_object();
+         haveActualEpg = present != 0;
+         getTimerMatch(timers, present, &timerMatch);
+         event2Json(oPresent, present, 0, timerMatch, no, cOsdService::osLarge);
+         timerMatches.add(oPresent, present);
+         getTimerMatch(timers, following, &timerMatch);
+         event2Json(oFollowing, following, 0, timerMatch, no, cOsdService::osLarge);
+         timerMatches.add(oFollowing, following);
+
+         // we need a trigger on start of following event
+
+         nextPresentUpdateAt = following ? following->StartTime() : time(0) + 10;
+
+         haveSchedule = yes;
+      }
+      else
+      {
+         tell(0, "Info: Can't get schedules");
+         nextPresentUpdateAt = time(0) + 60;
+      }
    }
-   else
-   {
-      tell(0, "Info: Can't get schedules");
-      nextPresentUpdateAt = time(0) + 60;
-   }
+
+   timerMatches.resolve();
 
    if (isRadio)
    {
@@ -311,26 +322,32 @@ void cUpdate::updateRecordings()
 
    triggerRecordingsUpdate = no;
 
-   GET_TIMERS_READ(timers);
-   GET_RECORDINGS_READ(recordings);
+   cTimerMatches timerMatches;        // resolved after the locks are released
 
-   // firyst add all recordings to the list
-
-   for (const cRecording* recording = recordings->First(); recording; recording = recordings->Next(recording))
-      recList.push_back(recording);
-
-   // now sort the list by date
-
-   recList.sort(compareTime);
-
-   // and now use only the youngest 10
-
-   for (auto it = recList.begin(); it != recList.end() && count < 10; it++, count++)
    {
-      json_t* oRecording = json_object();
-      recording2Json(oRecording, timers, *it, &cuttingMarks, cOsdService::ObjectShape::osSmall);
-      json_array_append_new(oRecordings, oRecording);
+      GET_TIMERS_READ(timers);
+      GET_RECORDINGS_READ(recordings);
+
+      // firyst add all recordings to the list
+
+      for (const cRecording* recording = recordings->First(); recording; recording = recordings->Next(recording))
+         recList.push_back(recording);
+
+      // now sort the list by date
+
+      recList.sort(compareTime);
+
+      // and now use only the youngest 10
+
+      for (auto it = recList.begin(); it != recList.end() && count < 10; it++, count++)
+      {
+         json_t* oRecording = json_object();
+         recording2Json(oRecording, timers, *it, &cuttingMarks, cOsdService::ObjectShape::osSmall, &timerMatches);
+         json_array_append_new(oRecordings, oRecording);
+      }
    }
+
+   timerMatches.resolve();
 
    pushOutMessage(oRecordings, "recordings");
 }
@@ -357,26 +374,33 @@ void cUpdate::updateReplay(int force, long client)
    if (viewMode != vmNormal)
       return;
 
-   GET_TIMERS_READ(timers);
-   GET_RECORDINGS_READ(recordings);
+   cTimerMatches timerMatches;        // resolved after the locks are released
 
-   const cRecording* recording = recordings ? recordings->GetByName(activeReplayFile.c_str()) : 0;
-
-   addToJson(oRecording, "active", yes);
-
-   if (recording)
    {
-      activeControlFps = recording->Info() ? recording->Info()->FramesPerSecond() : 1;
+      GET_TIMERS_READ(timers);
+      GET_RECORDINGS_READ(recordings);
 
-      // only to one client (login of a FB) -> don't consume the cutting marks of the others
+      const cRecording* recording = recordings ? recordings->GetByName(activeReplayFile.c_str()) : 0;
 
-      recording2Json(oRecording, timers, recording, client ? 0 : &cuttingMarks);
+      addToJson(oRecording, "active", yes);
+
+      if (recording)
+      {
+         activeControlFps = recording->Info() ? recording->Info()->FramesPerSecond() : 1;
+
+         // only to one client (login of a FB) -> don't consume the cutting marks of the others
+
+         recording2Json(oRecording, timers, recording, client ? 0 : &cuttingMarks,
+                        cOsdService::ObjectShape::osLarge, &timerMatches);
+      }
+      else
+      {
+         addToJson(oRecording, "name", activeReplayName.c_str());
+         addToJson(oRecording, "filename", activeReplayFile.c_str());
+      }
    }
-   else
-   {
-      addToJson(oRecording, "name", activeReplayName.c_str());
-      addToJson(oRecording, "filename", activeReplayFile.c_str());
-   }
+
+   timerMatches.resolve();
 
    pushOutMessage(oRecording, "replay", client);
    updateReplayControl(force);

@@ -15,6 +15,7 @@
 #include <libwebsockets.h>
 
 #include <queue>
+#include <vector>
 
 #include <vdr/tools.h>
 #include <vdr/thread.h>
@@ -41,13 +42,33 @@ typedef cMutexLock cMyMutexLock;
 eTimerMatch Matches(const cTimer* ti, const cEvent* event);
 const cTimer* getTimerMatch(const cTimers* timers, const cEvent* event, eTimerMatch* match);
 
+//***************************************************************************
+// Timer Matches (by epg2vdr)
+//   epg2vdr answers with a database query -> never ask while holding VDR list locks
+//   (blocked VDR, e.g. zapping), the events are collected (json object + event id)
+//   and resolved after the locks are released
+//***************************************************************************
+
+class cTimerMatches
+{
+   public:
+
+      void add(json_t* oEvent, const cEvent* event);
+      void resolve();                  // call it WITHOUT holding VDR list locks
+
+   private:
+
+      std::vector<std::pair<json_t*,tEventID>> events;
+};
+
 int event2Json(json_t* obj, const cEvent* event, const cChannel* channel = 0,
                eTimerMatch TimerMatch = (eTimerMatch)na, int Current = no,
                cOsdService::ObjectShape shape = cOsdService::osText);
 int radio2Json(json_t* obj, std::list<std::string>* rdsTextList, json_t* oEvent);
 int recording2Json(json_t* obj, const cTimers* timers, const cRecording* recording,
                    cOsdService::cCuttingMarks* cuttingMarks,
-                   cOsdService::ObjectShape shape = cOsdService::ObjectShape::osLarge);
+                   cOsdService::ObjectShape shape = cOsdService::ObjectShape::osLarge,
+                   cTimerMatches* timerMatches = nullptr);
 int marks2Jason(const cMarks* marks, json_t* oMarks, int fps);
 int channel2Json(json_t* obj, const cChannel* channel);
 int timer2Json(json_t* obj, const cTimer* timer);

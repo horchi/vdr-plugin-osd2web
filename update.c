@@ -841,6 +841,8 @@ int cUpdate::performEpgRequest(json_t* oRequest)
    json_t* oEvents = json_array();
    addToJson(oResult, "mode", scheduleMode ? "schedule" : "now");
 
+   cTimerMatches timerMatches;        // resolved after the locks are released
+
    {
       GET_TIMERS_READ(timers);
       GET_CHANNELS_READ(channels);
@@ -853,6 +855,7 @@ int cUpdate::performEpgRequest(json_t* oRequest)
 
          getTimerMatch(timers, event, &timerMatch);
          event2Json(oEvent, event, channel, timerMatch, no, cOsdService::osSmall);
+         timerMatches.add(oEvent, event);
          json_object_del(oEvent, "components");    // not needed for lists
          json_array_append_new(oEvents, oEvent);
       };
@@ -913,6 +916,8 @@ int cUpdate::performEpgRequest(json_t* oRequest)
          }
       }
    }
+
+   timerMatches.resolve();
 
    json_object_set_new(oResult, "events", oEvents);
    pushOutMessage(oResult, "epg", client);

@@ -312,7 +312,8 @@ int channels2Json(json_t* obj)
 
 int recording2Json(json_t* obj, const cTimers* timers, const cRecording* recording,
                    cOsdService::cCuttingMarks* cuttingMarks,
-                   cOsdService::ObjectShape shape)
+                   cOsdService::ObjectShape shape,
+                   cTimerMatches* timerMatches)
 {
    int fps = 1;
 
@@ -356,6 +357,9 @@ int recording2Json(json_t* obj, const cTimers* timers, const cRecording* recordi
          getTimerMatch(timers, info->GetEvent(), &timerMatch);
 
       event2Json(oEvent, info->GetEvent(), 0, timerMatch, no, shape);
+
+      if (timers && timerMatches)
+         timerMatches->add(oEvent, info->GetEvent());
 
 #if defined (APIVERSNUM) && (APIVERSNUM >= 20301)
       getRecordingDetails2Json(oEvent, recording->Id());

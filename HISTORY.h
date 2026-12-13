@@ -7,8 +7,8 @@
  *
  */
 
-#define _VERSION      "0.3.14"
-#define VERSION_DATE  "07.12.2026"
+#define _VERSION      "0.3.15"
+#define VERSION_DATE  "13.12.2026"
 
 #ifdef GIT_REV
 #  define VERSION _VERSION "-GIT" GIT_REV
@@ -18,6 +18,9 @@
 
 /*
  * ------------------------------------
+
+2026-12-13: version 0.3.15 (horchi)
+   - bugfix: Timer match by epg2vdr was queried while holding the VDR list locks, blocked VDR (zapping)
 
 2026-12-07: version 0.3.14 (horchi)
    - added:  Remote control, name of the VDR by parameter (fb.html?name=), behind a proxy
