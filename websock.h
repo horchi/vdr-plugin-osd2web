@@ -153,6 +153,7 @@ class cWebSock : public cOsdService
          }
 
          std::string buffer;   // for chunked messages
+         bool skipMessage {false};  // dropping the fragments of an oversized message
       };
 
       cWebSock(cWebInterface* aProcess, const char* aHttpPath);

@@ -145,7 +145,16 @@ int cWebSock::init(int aPort, int aTimeout, const char* confDir, bool ssl)
    threadCtl.webSock = this;
    threadCtl.timeout = timeout;
 
-   if (pthread_create(&syncThread, NULL, syncFct, &threadCtl))
+   // explicit stack size, the default of some C libraries (musl: 128 KiB)
+   // is too small for the recursive json parser
+
+   pthread_attr_t attr;
+   pthread_attr_init(&attr);
+   pthread_attr_setstacksize(&attr, 2 * 1024 * 1024);
+   int res = pthread_create(&syncThread, &attr, syncFct, &threadCtl);
+   pthread_attr_destroy(&attr);
+
+   if (res)
    {
       tell(0, "Error: Failed to start client daemon thread");
       return fail;
@@ -478,6 +487,47 @@ int cWebSock::serveFile(lws* wsi, const char* path)
 }
 
 //***************************************************************************
+// JSON Nesting Depth
+//   jansson recurses once per nesting level up to its build-time limit of
+//   2048, which needs more stack than a thread has by default on musl (128 KiB).
+//   Client requests nest only a few levels, so reject deeper ones before parsing.
+//***************************************************************************
+
+#define MAX_JSON_DEPTH 32
+#define MAX_MESSAGE_SIZE (1024 * 1024)
+
+static bool jsonTooDeep(const char* buf, size_t len)
+{
+   int depth = 0;
+   bool inString = false;
+
+   for (size_t i = 0; i < len; i++)
+   {
+      if (inString)
+      {
+         if (buf[i] == '\\')
+            i++;
+         else if (buf[i] == '"')
+            inString = false;
+      }
+      else if (buf[i] == '"')
+         inString = true;
+      else if (buf[i] == '{' || buf[i] == '[')
+      {
+         if (++depth > MAX_JSON_DEPTH)
+            return true;
+      }
+      else if (buf[i] == '}' || buf[i] == ']')
+      {
+         if (--depth < 0)        // unbalanced, invalid anyway
+            return true;
+      }
+   }
+
+   return false;
+}
+
+//***************************************************************************
 // Callback for my Protocol
 //***************************************************************************
 
@@ -602,13 +652,38 @@ int cWebSock::callbackWs(lws* wsi, lws_callback_reasons reason, void* user, void
             cMyMutexLock lock(&clientsMutex);
 
             if (lws_is_first_fragment(wsi))
+            {
                clients[wsi].buffer.clear();
+               clients[wsi].skipMessage = false;
+            }
+
+            if (clients[wsi].skipMessage)   // rest of an oversized message
+            {
+               if (lws_is_final_fragment(wsi))
+                  clients[wsi].skipMessage = false;
+               break;
+            }
+
+            if (clients[wsi].buffer.length() + len > MAX_MESSAGE_SIZE)
+            {
+               tell(0, "Error: Ignoring client request larger than %d bytes", MAX_MESSAGE_SIZE);
+               clients[wsi].buffer.clear();
+               clients[wsi].skipMessage = !lws_is_final_fragment(wsi);
+               break;
+            }
 
             clients[wsi].buffer.append((const char*)in, len);
 
             if (!lws_is_final_fragment(wsi))
             {
                tell(3, "DEBUG: Got %zd bytes, have now %zd -> more to get", len, clients[wsi].buffer.length());
+               break;
+            }
+
+            if (jsonTooDeep(clients[wsi].buffer.c_str(), clients[wsi].buffer.length()))
+            {
+               tell(0, "Error: Ignoring client request nested deeper than %d levels", MAX_JSON_DEPTH);
+               clients[wsi].buffer.clear();
                break;
             }
 

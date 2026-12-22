@@ -7,8 +7,8 @@
  *
  */
 
-#define _VERSION      "0.3.16"
-#define VERSION_DATE  "13.12.2026"
+#define _VERSION      "0.3.17"
+#define VERSION_DATE  "16.12.2026"
 
 #ifdef GIT_REV
 #  define VERSION _VERSION "-GIT" GIT_REV
@@ -18,6 +18,9 @@
 
 /*
  * ------------------------------------
+
+2026-12-16: version 0.3.17 (horchi)
+   - bugfix: Websocket, deeply nested or oversized client messages could crash VDR (e.g. Alpine Linux)
 
 2026-12-13: version 0.3.16 (horchi)
    - bugfix: Channel groups (key left/right) now reported independent of the active skin, also to the remote control
