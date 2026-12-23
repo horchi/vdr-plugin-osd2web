@@ -123,15 +123,6 @@ class cUpdate : public cStatus, cThread, public cOsdService, public cWebInterfac
          ObjectShape shape;
       };
 
-      struct FileVariable
-      {
-         std::string file;
-         std::string name;
-         std::string value;
-         std::string color;
-         std::string vcolor;
-      };
-
       // object
 
       cUpdate();
@@ -141,12 +132,6 @@ class cUpdate : public cStatus, cThread, public cOsdService, public cWebInterfac
 
       const char* myName() override  { return "osd2vdr"; }
       int init(const char* dev, int port, int startDetached);
-
-      int initFileService();
-      int exitFileService();
-      int checkFileService();
-      int parseVariableFiles();
-      int parseVariableFile(const char* path, const char* service);
 
       int setSkinAttachState(int state, int bySvdrp = no);
       int isDefaultSkin()                              { return strcmp(Setup.OSDSkin, SKIN_NAME) == 0; }
@@ -224,7 +209,6 @@ class cUpdate : public cStatus, cThread, public cOsdService, public cWebInterfac
       void updateReplayControl(int force = no);
       void updateReplay(int force = no, long client = 0);
       void updateDiaShow(int force = no);
-      void updateCustomData();
       void updateSkinState();
       void updateCommands();
 
@@ -289,13 +273,6 @@ class cUpdate : public cStatus, cThread, public cOsdService, public cWebInterfac
       bool active;
       int actualClientCount;
       ViewMode viewMode;
-
-      // file service stuff
-
-      int fdInotify;
-      int wdInotify;
-
-      std::list<std::map<std::string,FileVariable>> serviceVariableFiles;
 
       // radio RDS
 

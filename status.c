@@ -510,43 +510,6 @@ void cUpdate::updateReplayControl(int force)
 }
 
 //***************************************************************************
-// Update Custom Data
-//***************************************************************************
-
-void cUpdate::updateCustomData()
-{
-   std::map<std::string,FileVariable> serviceVariables;
-   json_t* obj = json_object();
-
-   tell(3, "Info: Got %d serviceVariableFiles", (int)serviceVariableFiles.size());
-
-   for (auto it = serviceVariableFiles.begin(); it != serviceVariableFiles.end(); it++)
-   {
-      json_t* oFile = json_array();
-      std::string file = "";
-      serviceVariables = *it;
-
-      for (auto it = serviceVariables.begin(); it != serviceVariables.end(); it++)
-      {
-         json_t* oVariable = json_object();
-         FileVariable var = it->second;
-
-         file = var.file.c_str();
-         addToJson(oVariable, "name", var.name.c_str());
-         addToJson(oVariable, "value", var.value.c_str());
-         addToJson(oVariable, "color", var.color.c_str());
-         addToJson(oVariable, "vcolor", var.vcolor.c_str());
-
-         json_array_append_new(oFile, oVariable);
-      }
-
-      addToJson(obj, file.c_str(), oFile);
-   }
-
-   pushOutMessage(obj, "customdata");
-}
-
-//***************************************************************************
 // Update Skin State
 //***************************************************************************
 

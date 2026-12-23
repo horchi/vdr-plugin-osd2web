@@ -100,8 +100,6 @@ cUpdate::cUpdate()
    activeReplayFile = "";
    pingTime = 60;                      // timeout
    nextPing = time(0);
-   fdInotify = na;
-   wdInotify = 0;
    lastClientActionAt = time(0);
    attachedBySvdrp = no;
    cuttingMarks.isSet = no;
@@ -334,9 +332,6 @@ void cUpdate::atMeanwhile()
    {
       updateDiaShow();
 
-      if (checkFileService() > 0)
-         updateCustomData();
-
       if (nextPresentUpdateAt <= time(0) || triggerRadioTextUpdate)
          updatePresentFollowing();
 
@@ -548,10 +543,6 @@ void cUpdate::Action()
 
    initialRecordingsUpdateAt = time(0) + 30;
 
-   // init File Service
-
-   initFileService();
-
    // init web socket
 
    while ((state = webSock->init(config.webPort, pingTime, "", false)) != success)
@@ -659,7 +650,6 @@ void cUpdate::forceRefresh()
    nextPresentUpdateAt = time(0);
    updatePresentFollowing();       // trigger update of present/following
 
-   updateCustomData();
    updateTimers();
    updateRecordings();
    updateCommands();

@@ -88,11 +88,6 @@ body {
     overflow: hidden;
 }
 
-.customarea {
-    max-height: 0px;
-    overflow: hidden;
-}
-
 .recordingarea {
 }
 
@@ -337,33 +332,6 @@ body {
 
 .tlvdrtxt  {               // timer vdr name text
     font-size: 2.0vh;
-}
-
-.customdata  {
-    overflow: hidden;
-    line-height: 1.0;
-    font-size: 3.8vh;
-}
-
-.customtitle  {
-    text-align: center;
-    height: 0px;           // don't like to see
-    overflow: hidden;
-    font-size: 5.0vh;
-}
-
-.customrow  {
-    width: 100%;
-}
-
-.customname  {
-    display: inline;
-    overflow: hidden;
-}
-
-.customvalue  {
-    float: right;
-    margin-left: 10px;
 }
 
 .recording  {

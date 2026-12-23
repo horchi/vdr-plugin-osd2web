@@ -12,7 +12,6 @@
     </div>
     <div v-if="!$root.isOsdOnly" class="rightarea pr-2 col-12 col-md-3">
       <o2w-timer class="timerarea" />
-      <o2w-customdata class="customarea" />
       <o2w-recording class="recordingarea" />
     </div>
     <o2w-statusbar v-if="!$root.isOsdOnly" />

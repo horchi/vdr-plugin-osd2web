@@ -7,7 +7,7 @@
  *
  */
 
-#define _VERSION      "0.3.18"
+#define _VERSION      "0.3.19"
 #define VERSION_DATE  "23.12.2026"
 
 #ifdef GIT_REV
@@ -18,6 +18,9 @@
 
 /*
  * ------------------------------------
+
+2026-12-23: version 0.3.19 (horchi)
+   - change: Removed 'CustomData' (display of the files in <pluginconf>/customdata)
 
 2026-12-23: version 0.3.18 (horchi)
    - added:  Remote control, optional icons for the command buttons (commands.json)
