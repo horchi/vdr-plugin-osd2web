@@ -913,6 +913,17 @@ body
     background: var(--neutral3);
 }
 
+.vdrCommandIcon
+{
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    transform: translateY(-50%);
+    fill: currentColor;
+}
+
 /* feedback of the commands: running / done / failed */
 
 .vdrCommand

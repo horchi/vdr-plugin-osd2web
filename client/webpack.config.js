@@ -10,7 +10,7 @@ var buildInSkins = {
     themes: ['default']
   },
   'horchiTft': {
-      themes: ['plain', 'blue', 'bluecd', 'gray', 'graycd', 'anthraize', 'modern', 'moderncd']
+      themes: ['plain', 'blue', 'gray', 'anthraize', 'modern']
   }
 };
 var customSkins= {};

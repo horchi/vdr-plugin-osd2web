@@ -7,8 +7,8 @@
  *
  */
 
-#define _VERSION      "0.3.17"
-#define VERSION_DATE  "16.12.2026"
+#define _VERSION      "0.3.18"
+#define VERSION_DATE  "23.12.2026"
 
 #ifdef GIT_REV
 #  define VERSION _VERSION "-GIT" GIT_REV
@@ -18,6 +18,10 @@
 
 /*
  * ------------------------------------
+
+2026-12-23: version 0.3.18 (horchi)
+   - added:  Remote control, optional icons for the command buttons (commands.json)
+   - change: Skin horchiTft, removed the themes 'bluecd', 'graycd' and 'moderncd'
 
 2026-12-16: version 0.3.17 (horchi)
    - bugfix: Websocket, deeply nested or oversized client messages could crash VDR (e.g. Alpine Linux)

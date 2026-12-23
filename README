@@ -57,6 +57,22 @@ Als graphtft kann man es in einem Browser im Vollbild, im Kioskmodus oder mit ei
 http://192.168.200.101:4444/skins/default/index.html?onlyView=1
 
 
+Befehle der Fernbedienung (fb.html):
+
+Die Buttons unter 'Befehle' werden in <plg-conf-dir>/commands.json konfiguriert, 'color' und 'icon' sind optional:
+
+{
+   "Heizung" : {
+      "icon" : "mdi:fire",
+      "color" : "darkred",
+      "command" : "/usr/local/bin/heizung.sh"
+   }
+}
+
+Icons sind die Material Design Icons (https://pictogrammers.com/library/mdi), eine Auswahl liegt in <plg-conf-dir>/icons.
+Weitere werden einmalig mit <plg-conf-dir>/osd2web-icon <name> geladen und sind danach auch offline verfügbar.
+
+
 Hinweise
 
 Das Plugin selbst ist ein Skin Plugin, der VDR unterstützt nur ein aktives Skin welches man im OSD Setup des VDR auswählt bzw. einstellt.

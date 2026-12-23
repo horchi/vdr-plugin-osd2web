@@ -1,0 +1,45 @@
+#!/bin/bash
+#
+# Download icons for the command buttons (option 'icon' in commands.json) from Material Design Icons,
+#  needed only once per icon, afterwards they are available offline
+#
+#  osd2web-icon <name> [<name> ...]    e.g. osd2web-icon fire mdi:sofa
+#
+# Names see https://pictogrammers.com/library/mdi
+#
+
+MDI_VERSION="7.4.47"
+URL="https://cdn.jsdelivr.net/npm/@mdi/svg@${MDI_VERSION}/svg"
+DEST="${ICON_DIR:-$(dirname "$(readlink -f "$0")")/icons}"
+
+if [ "$#" -lt 1 ]; then
+   echo "Usage: $(basename "$0") <name> [<name> ...]"
+   exit 1
+fi
+
+mkdir -p "${DEST}" || exit 1
+res=0
+
+for name in "$@"; do
+   name="${name#mdi:}"
+
+   if [[ ! "${name}" =~ ^[a-z0-9-]+$ ]]; then
+      echo "invalid name '${name}'"
+      res=1
+      continue
+   fi
+
+   tmp="${DEST}/.${name}.tmp"
+
+   if curl -sSf --max-time 20 -o "${tmp}" "${URL}/${name}.svg" && grep -q "<path d=" "${tmp}"; then
+      chmod 644 "${tmp}"
+      mv "${tmp}" "${DEST}/${name}.svg"
+      echo "${name} ok"
+   else
+      rm -f "${tmp}"
+      echo "${name} failed (unknown icon or offline)"
+      res=1
+   fi
+done
+
+exit ${res}

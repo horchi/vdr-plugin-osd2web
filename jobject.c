@@ -14,10 +14,14 @@
 // Includes
 //***************************************************************************
 
+#include <fstream>
+#include <iterator>
+
 #include <vdr/plugin.h>
 
 #include "lib/xml.h"
 
+#include "config.h"
 #include "update.h"
 #include "scraper2vdr.h"
 #include "radio.h"
@@ -639,6 +643,46 @@ int squeezeboxTrack2Json(json_t* obj, TrackInfo* trackInfo)
 }
 
 //***************************************************************************
+// Load Icon Path
+//  - path data of the icon ('mdi:fire' -> <confPath>/icons/fire.svg)
+//***************************************************************************
+
+static std::string loadIconPath(const char* icon)
+{
+   std::string name {icon};
+
+   if (name.compare(0, 4, "mdi:") == 0)
+      name.erase(0, 4);
+
+   if (name.empty() || name.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789-") != std::string::npos)
+   {
+      tell(0, "Error: Ignoring invalid icon name '%s' in commands.json", icon);
+      return "";
+   }
+
+   std::string file = std::string(config.confPath) + "/icons/" + name + ".svg";
+   std::ifstream stream(file);
+
+   if (!stream)
+   {
+      tell(0, "Info: Icon '%s' not found, get it with '%s/osd2web-icon %s'", file.c_str(), config.confPath, name.c_str());
+      return "";
+   }
+
+   const std::string svg((std::istreambuf_iterator<char>(stream)), std::istreambuf_iterator<char>());
+   const std::string tag {"<path d=\""};
+   size_t begin = svg.find(tag);
+
+   if (begin == std::string::npos)
+      return "";
+
+   begin += tag.length();
+   size_t end = svg.find('"', begin);
+
+   return end == std::string::npos ? "" : svg.substr(begin, end - begin);
+}
+
+//***************************************************************************
 // Commands To Json
 //***************************************************************************
 
@@ -663,6 +707,24 @@ int commands2Json(json_t*& obj)
    else
    {
       obj = json_loads("{}", 0, &error);
+   }
+
+   // icons, send the path data to the client -> no request per icon and no internet needed
+
+   const char* key {};
+   json_t* jCommand {};
+
+   json_object_foreach(obj, key, jCommand)
+   {
+      const char* icon = json_is_object(jCommand) ? getStringFromJson(jCommand, "icon") : nullptr;
+
+      if (isEmpty(icon))
+         continue;
+
+      std::string iconPath = loadIconPath(icon);
+
+      if (!iconPath.empty())
+         addToJson(jCommand, "iconPath", iconPath.c_str());
    }
 
    return done;

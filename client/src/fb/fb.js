@@ -913,6 +913,7 @@ function vdrCommandsOpen()
       html += '<button type="button" class="vdrCommand" data-command="' + vdrEscape(key) + '"' +
          (commands[key].color ? ' style="--cmdColor:' + vdrEscape(commands[key].color) + ';"' : '') +
          (vdrCommandState[key] ? ' data-state="' + vdrCommandState[key].state + '"' : '') + '>' +
+         (commands[key].iconPath ? '<svg class="vdrCommandIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="' + vdrEscape(commands[key].iconPath) + '"/></svg>' : '') +
          vdrEscape(key) + '</button>';
 
    setHtml('vdrEpgRows', '<div class="vdrCommands">' + (html || '<div class="vdrEpgInfo">keine Befehle</div>') + '</div>');

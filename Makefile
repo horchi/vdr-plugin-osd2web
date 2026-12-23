@@ -154,10 +154,15 @@ install-http:
 	   mkdir -p $(DESTDIR)$(HTTPDEST); \
 	   chmod a+rx $(DESTDIR)$(HTTPDEST); \
 	fi
+	rm -f $(foreach t,bluecd graycd moderncd,$(addprefix $(DESTDIR)$(HTTPDEST)/skins/horchiTft/themes/$(t),"" .css .css.map))   # removed themes
 	cp -r ./client/dist/* $(DESTDIR)$(HTTPDEST)
 	cp -r ./client/src/fb/* $(DESTDIR)$(HTTPDEST)
 	chmod -R a+rX $(DESTDIR)$(HTTPDEST)
 	cp ./scripts/startBrowser.sh $(DESTDIR)$(CONFDEST)
+	cp ./scripts/osd2web-icon $(DESTDIR)$(CONFDEST)
+	mkdir -p $(DESTDIR)$(CONFDEST)/icons
+	cp ./icons/* $(DESTDIR)$(CONFDEST)/icons/
+	chmod -R a+rX $(DESTDIR)$(CONFDEST)/icons
 	cp ./scripts/browser.conf.tmpl $(DESTDIR)$(CONFDEST)/
 	if ! test -f $(DESTDIR)$(CONFDEST)/browser.conf; then \
 		cp ./scripts/browser.conf.tmpl $(DESTDIR)$(CONFDEST)/browser.conf; \
