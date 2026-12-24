@@ -7,7 +7,7 @@
  *
  */
 
-#define _VERSION      "0.3.20"
+#define _VERSION      "0.3.21"
 #define VERSION_DATE  "24.12.2026"
 
 #ifdef GIT_REV
@@ -18,6 +18,9 @@
 
 /*
  * ------------------------------------
+
+2026-12-24: version 0.3.21 (horchi)
+   - bugfix: Restored png fallback on missing svg for channel logos
 
 2026-12-24: version 0.3.20 (horchi)
    - change: Restored 'CustomData' (display of the files in <pluginconf>/customdata)

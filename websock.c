@@ -1093,6 +1093,13 @@ int cWebSock::doChannelLogo(lws* wsi)
 
    tell(2, "DEBUG: Logo for channel '%s' was requested [%s]", cnlName, path);
 
+   if (!fileExists(path) && strcmp(config.logoSuffix, "png") != 0)
+   {
+      free(path);
+      asprintf(&path, "%s/%s.png", config.logoPath, config.logoById ? cnlId : cnlName);
+      tell(2, "DEBUG: Logo for channel '%s' not found, try fallback to png [%s]", cnlName, path);
+   }
+
    result = serveFile(wsi, path);
 
    free(cnlName);
