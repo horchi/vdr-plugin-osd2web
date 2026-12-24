@@ -7,8 +7,8 @@
  *
  */
 
-#define _VERSION      "0.3.19"
-#define VERSION_DATE  "23.12.2026"
+#define _VERSION      "0.3.20"
+#define VERSION_DATE  "24.12.2026"
 
 #ifdef GIT_REV
 #  define VERSION _VERSION "-GIT" GIT_REV
@@ -18,6 +18,10 @@
 
 /*
  * ------------------------------------
+
+2026-12-24: version 0.3.20 (horchi)
+   - change: Restored 'CustomData' (display of the files in <pluginconf>/customdata)
+   - change: Skin horchiTft, restored the themes 'bluecd', 'graycd' and 'moderncd'
 
 2026-12-23: version 0.3.19 (horchi)
    - change: Removed 'CustomData' (display of the files in <pluginconf>/customdata)

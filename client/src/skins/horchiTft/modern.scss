@@ -292,7 +292,7 @@ button.but-blue   { border-bottom-color: #3d8bff; }
 }
 
 // ---------------------------------------------------------------
-// timer / recording lists (right area)
+// timer / recording / custom data lists (right area)
 // ---------------------------------------------------------------
 
 .list-group-item, .list-group-item.active,
@@ -351,6 +351,22 @@ button.but-blue   { border-bottom-color: #3d8bff; }
     background-color: rgba(255, 176, 32, 0.12);
 }
 
+.customdata {
+    @include surface;
+    padding: 0.6vh 1vh;
+    color: $text !important;
+}
+
+.customname {
+    color: $muted;
+}
+
+.customvalue {
+    color: $text;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
 // ---------------------------------------------------------------
 // osd menu
 // ---------------------------------------------------------------
@@ -399,6 +415,10 @@ button.but-blue   { border-bottom-color: #3d8bff; }
 
 .textmenu-current td:first-child {
     box-shadow: inset 0.7vh 0 0 $accent;
+}
+
+.customfiletxt {
+    color: $text;
 }
 
 // navigation (only visible without onlyView)

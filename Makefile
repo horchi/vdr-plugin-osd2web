@@ -40,7 +40,7 @@ APIVERSION = $(call PKGCFG,apiversion)
 -include $(PLGCFG)
 
 OBJS = $(PLUGIN).o \
-       config.o menu.o update.o scraper2vdr.o dia.o websock.o status.o tools.o skin.o jobject.o
+       config.o menu.o update.o scraper2vdr.o dia.o websock.o fileservice.o status.o tools.o skin.o jobject.o
 
 LIBS  = $(HLIB)
 LIBS += -lrt -lcrypto
@@ -154,7 +154,6 @@ install-http:
 	   mkdir -p $(DESTDIR)$(HTTPDEST); \
 	   chmod a+rx $(DESTDIR)$(HTTPDEST); \
 	fi
-	rm -f $(foreach t,bluecd graycd moderncd,$(addprefix $(DESTDIR)$(HTTPDEST)/skins/horchiTft/themes/$(t),"" .css .css.map))   # removed themes
 	cp -r ./client/dist/* $(DESTDIR)$(HTTPDEST)
 	cp -r ./client/src/fb/* $(DESTDIR)$(HTTPDEST)
 	chmod -R a+rX $(DESTDIR)$(HTTPDEST)

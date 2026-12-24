@@ -115,6 +115,11 @@ body {
     float: right;
 }
 
+.customdata  {
+    background: linear-gradient(to bottom right, #005caa, #090909);
+    color: white !important;
+}
+
 // menu
 
 .textmenu {
@@ -128,5 +133,9 @@ body {
 }
 
 .menutitle {
+   color: white;
+}
+
+.customfiletxt {
    color: white;
 }
